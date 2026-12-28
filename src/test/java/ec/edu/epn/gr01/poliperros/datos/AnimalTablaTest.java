@@ -2,29 +2,39 @@ package ec.edu.epn.gr01.poliperros.datos;
 
 import org.junit.jupiter.api.Test;
 
+import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.sql.Connection;
 import java.sql.DriverManager;
 import java.sql.ResultSet;
+import java.sql.SQLException;
 import java.sql.Statement;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class AnimalTablaTest {
 
+    private static final Path SCRIPT_SQL =
+        Path.of("db", "001_crear_animal.sql");
+
+    private static final String URL_BD =
+        "jdbc:h2:mem:poliperros;MODE=MySQL";
+
+    private void crearTabla(Statement sentencia)
+        throws IOException, SQLException {
+
+        sentencia.execute(Files.readString(SCRIPT_SQL));
+    }
+
     @Test
     void debeRegistrarAnimalConDatosObligatorios() throws Exception {
 
-        String script = Files.readString(
-            Path.of("db", "001_crear_animal.sql")
-        );
-
         try (Connection conexion = DriverManager.getConnection(
-            "jdbc:h2:mem:poliperros;MODE=MySQL", "sa", "");
+            URL_BD, "sa", "");
              Statement sentencia = conexion.createStatement()) {
 
-            sentencia.execute(script);
+            crearTabla(sentencia);
 
             sentencia.executeUpdate("""
                     INSERT INTO animal
@@ -33,8 +43,10 @@ class AnimalTablaTest {
                         ('Luna', 'Perro', 'Hembra', 'Mediano', '2026-12-28')
                     """);
 
-            try (ResultSet resultado = sentencia.executeQuery(
-                "SELECT * FROM animal")) {
+            try (ResultSet resultado = sentencia.executeQuery("""
+                    SELECT id, nombre, especie, estado, raza, edad, origen_ingreso
+                    FROM animal
+                    """)) {
 
                 assertTrue(resultado.next());
 
