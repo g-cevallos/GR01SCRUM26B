@@ -11,6 +11,14 @@ import java.sql.Types;
 
 public class AnimalDAO {
 
+    private static final String SQL_REGISTRAR = """
+            INSERT INTO animal (
+                nombre, especie, raza, edad, sexo,
+                tamanio, fecha_ingreso, origen_ingreso
+            )
+            VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
     private final Connection conexion;
 
     public AnimalDAO(Connection conexion) {
@@ -19,40 +27,44 @@ public class AnimalDAO {
 
     public long registrar(Animal animal) throws SQLException {
 
-        String sql = """
-                INSERT INTO animal (
-                    nombre, especie, raza, edad, sexo,
-                    tamanio, fecha_ingreso, origen_ingreso
-                )
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?)
-                """;
-
         try (PreparedStatement sentencia = conexion.prepareStatement(
-            sql, Statement.RETURN_GENERATED_KEYS)) {
+            SQL_REGISTRAR, Statement.RETURN_GENERATED_KEYS)) {
 
-            sentencia.setString(1, animal.getNombre());
-            sentencia.setString(2, animal.getEspecie());
-            sentencia.setString(3, animal.getRaza());
-            sentencia.setObject(4, animal.getEdad(), Types.INTEGER);
-            sentencia.setString(5, animal.getSexo());
-            sentencia.setString(6, animal.getTamanio());
-            sentencia.setObject(7, animal.getFechaIngreso(), Types.DATE);
-            sentencia.setString(8, animal.getOrigenIngreso());
+            asignarParametros(sentencia, animal);
 
             if (sentencia.executeUpdate() != 1) {
                 throw new SQLException("No se pudo registrar el animal.");
             }
 
-            try (ResultSet resultado = sentencia.getGeneratedKeys()) {
+            return obtenerIdGenerado(sentencia);
+        }
+    }
 
-                if (resultado.next()) {
-                    return resultado.getLong(1);
-                }
+    private void asignarParametros(PreparedStatement sentencia, Animal animal)
+        throws SQLException {
 
-                throw new SQLException(
-                    "No se pudo obtener el identificador del animal."
-                );
+        sentencia.setString(1, animal.getNombre());
+        sentencia.setString(2, animal.getEspecie());
+        sentencia.setString(3, animal.getRaza());
+        sentencia.setObject(4, animal.getEdad(), Types.INTEGER);
+        sentencia.setString(5, animal.getSexo());
+        sentencia.setString(6, animal.getTamanio());
+        sentencia.setObject(7, animal.getFechaIngreso(), Types.DATE);
+        sentencia.setString(8, animal.getOrigenIngreso());
+    }
+
+    private long obtenerIdGenerado(PreparedStatement sentencia)
+        throws SQLException {
+
+        try (ResultSet resultado = sentencia.getGeneratedKeys()) {
+
+            if (resultado.next()) {
+                return resultado.getLong(1);
             }
+
+            throw new SQLException(
+                "No se pudo obtener el identificador del animal."
+            );
         }
     }
 }
