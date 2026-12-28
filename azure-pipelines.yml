@@ -1,0 +1,50 @@
+# Se ejecuta al integrar en develop o main, y antes, en cada Pull Request hacia esas ramas.
+# Usa el agente de Microsoft: no depende de ninguna PC del equipo.
+trigger:
+  branches:
+    include: [develop, main]
+
+pr:
+  branches:
+    include: [develop, main]
+
+pool:
+  vmImage: ubuntu-latest
+
+steps:
+  - bash: |
+      src="${ORIGEN#refs/heads/}"
+      dst="${DESTINO#refs/heads/}"
+      if [ "$dst" = "main" ]; then patron='^(develop|hotfix/[a-z0-9._-]+)$'
+      else patron='^(main|(feature|fix|chore|docs|test|refactor|hotfix)/[a-z0-9._-]+)$'; fi
+      if ! [[ "$src" =~ $patron ]]; then
+        echo "La rama '$src' no puede entrar a '$dst'. Ver CONTRIBUTING.md"
+        exit 1
+      fi
+    displayName: Validar nombre de rama
+    condition: eq(variables['Build.Reason'], 'PullRequest')
+    env:
+      ORIGEN: $(System.PullRequest.SourceBranch)
+      DESTINO: $(System.PullRequest.TargetBranch)
+
+  - task: JavaToolInstaller@0
+    displayName: Usar JDK 21
+    inputs:
+      versionSpec: '21'
+      jdkArchitectureOption: x64
+      jdkSourceOption: PreInstalled
+
+  - script: mvn -B verify
+    displayName: Compilar y ejecutar pruebas
+
+  - task: PublishTestResults@2
+    condition: succeededOrFailed()
+    inputs:
+      testResultsFormat: JUnit
+      testResultsFiles: '**/surefire-reports/TEST-*.xml'
+      failTaskOnFailedTests: true
+
+  # El WAR queda guardado en cada ejecucion (mas adelante, base de la imagen Docker)
+  - publish: target/GR01SCRUM26B.war
+    artifact: war
+    condition: and(succeeded(), ne(variables['Build.Reason'], 'PullRequest'))

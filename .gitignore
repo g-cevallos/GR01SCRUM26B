@@ -1,0 +1,13 @@
+target/
+*.war
+*.class
+*.log
+db.properties
+.env
+.idea/
+*.iml
+.vscode/
+.settings/
+.classpath
+.project
+nbproject/private/
