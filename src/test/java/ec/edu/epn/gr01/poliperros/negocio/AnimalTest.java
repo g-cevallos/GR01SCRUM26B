@@ -1,11 +1,15 @@
 package ec.edu.epn.gr01.poliperros.negocio;
 
-import org.junit.jupiter.api.Test;
 import java.time.LocalDate;
+
+import org.junit.jupiter.api.Test;
 
 import static org.junit.jupiter.api.Assertions.*;
 
 class AnimalTest {
+
+    private static final LocalDate FECHA_INGRESO =
+        LocalDate.of(2026, 12, 28);
 
     @Test
     void debeInicializarAnimalComoDisponible() {
@@ -16,11 +20,9 @@ class AnimalTest {
 
     @Test
     void debeAlmacenarLosDatosDelAnimal() {
-        LocalDate fechaIngreso = LocalDate.of(2026, 12, 28);
-
         Animal animal = new Animal(
             "Luna", "Perro", "Mestizo", 3,
-            "Hembra", "Mediano", fechaIngreso, "Rescate"
+            "Hembra", "Mediano", FECHA_INGRESO, "Rescate"
         );
 
         assertAll(
@@ -30,7 +32,7 @@ class AnimalTest {
             () -> assertEquals(3, animal.getEdad()),
             () -> assertEquals("Hembra", animal.getSexo()),
             () -> assertEquals("Mediano", animal.getTamanio()),
-            () -> assertEquals(fechaIngreso, animal.getFechaIngreso()),
+            () -> assertEquals(FECHA_INGRESO, animal.getFechaIngreso()),
             () -> assertEquals("Rescate", animal.getOrigenIngreso()),
             () -> assertEquals("Disponible", animal.getEstado())
         );
@@ -40,7 +42,7 @@ class AnimalTest {
     void debePermitirDatosOpcionalesNulos() {
         Animal animal = new Animal(
             "Luna", "Perro", null, null,
-            "Hembra", "Mediano", LocalDate.now(), null
+            "Hembra", "Mediano", FECHA_INGRESO, null
         );
 
         assertAll(
