@@ -1,0 +1,119 @@
+package ec.edu.epn.gr01.poliperros.datos;
+
+import ec.edu.epn.gr01.poliperros.negocio.Animal;
+
+import org.junit.jupiter.api.AfterEach;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+
+import java.nio.file.Files;
+import java.nio.file.Path;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.Statement;
+import java.time.LocalDate;
+
+import static org.junit.jupiter.api.Assertions.*;
+
+class AnimalDAOTest {
+
+    private static final LocalDate FECHA_INGRESO =
+        LocalDate.of(2026, 12, 28);
+
+    private Connection conexion;
+    private AnimalDAO animalDAO;
+
+    @BeforeEach
+    void prepararBaseDatos() throws Exception {
+
+        conexion = DriverManager.getConnection(
+            "jdbc:h2:mem:poliperros_dao;MODE=MySQL", "sa", ""
+        );
+
+        String script = Files.readString(
+            Path.of("db", "001_crear_animal.sql")
+        );
+
+        try (Statement sentencia = conexion.createStatement()) {
+            sentencia.execute(script);
+        }
+
+        animalDAO = new AnimalDAO(conexion);
+    }
+
+    @AfterEach
+    void cerrarConexion() throws Exception {
+        if (conexion != null) {
+            conexion.close();
+        }
+    }
+
+    @Test
+    void debeRegistrarAnimalConTodosSusDatos() throws Exception {
+
+        Animal animal = new Animal(
+            "Luna", "Perro", "Mestizo", 3,
+            "Hembra", "Mediano", FECHA_INGRESO, "Rescate"
+        );
+
+        long id = animalDAO.registrar(animal);
+
+        assertTrue(id > 0);
+
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+            "SELECT * FROM animal WHERE id = ?")) {
+
+            sentencia.setLong(1, id);
+
+            try (ResultSet resultado = sentencia.executeQuery()) {
+
+                assertTrue(resultado.next());
+
+                assertAll(
+                    () -> assertEquals("Luna", resultado.getString("nombre")),
+                    () -> assertEquals("Perro", resultado.getString("especie")),
+                    () -> assertEquals("Mestizo", resultado.getString("raza")),
+                    () -> assertEquals(3, resultado.getInt("edad")),
+                    () -> assertEquals("Hembra", resultado.getString("sexo")),
+                    () -> assertEquals("Mediano", resultado.getString("tamanio")),
+                    () -> assertEquals(FECHA_INGRESO,
+                        resultado.getDate("fecha_ingreso").toLocalDate()),
+                    () -> assertEquals("Rescate", resultado.getString("origen_ingreso")),
+                    () -> assertEquals("Disponible", resultado.getString("estado"))
+                );
+            }
+        }
+    }
+
+    @Test
+    void debeRegistrarAnimalSinDatosOpcionales() throws Exception {
+
+        Animal animal = new Animal(
+            "Max", "Perro", null, null,
+            "Macho", "Grande", FECHA_INGRESO, null
+        );
+
+        long id = animalDAO.registrar(animal);
+
+        assertTrue(id > 0);
+
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+            "SELECT raza, edad, origen_ingreso FROM animal WHERE id = ?")) {
+
+            sentencia.setLong(1, id);
+
+            try (ResultSet resultado = sentencia.executeQuery()) {
+
+                assertTrue(resultado.next());
+
+                assertAll(
+                    () -> assertNull(resultado.getString("raza")),
+                    () -> assertNull(resultado.getObject("edad")),
+                    () -> assertNull(resultado.getString("origen_ingreso"))
+                );
+            }
+        }
+    }
+}
