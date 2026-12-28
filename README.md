@@ -13,4 +13,4 @@ JDK 21, Maven 3.8 o superior, Tomcat 10.1, MySQL, Git, IntelliJ IDEA. Instalaci√
 2. Copiar `target/GR01SCRUM26B.war` a `webapps` de Tomcat.
 3. Abrir http://localhost:8080/GR01SCRUM26B/
 
-Reglas de trabajo en [CONTRIBUTING.md](CONTRIBUTING.md). Configuraci√≥n inicial en [docs/CONFIGURACION.md](docs/CONFIGURACION.md).
+Reglas de trabajo en [CONTRIBUTING.md](CONTRIBUTING.md).
