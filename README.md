@@ -6,7 +6,7 @@ Sistema web de gestión de un refugio de animales. Java Web (Servlets y JSP), mo
 - `datos/`: acceso a datos (DAO)
 
 ## Requisitos
-JDK 21, Maven 3.8 o superior, Tomcat 10.1, MySQL, Git, IntelliJ IDEA. Instalación en Windows y Linux: [docs/CONFIGURACION.md](docs/CONFIGURACION.md) (Omarchy: [docs/CONFIGURACION-OMARCHY.md](docs/CONFIGURACION-OMARCHY.md)).
+JDK 21, Maven 3.8 o superior, Tomcat 10.1, MySQL, Git, IntelliJ IDEA.
 
 ## Ejecutar
 1. `mvn verify`
