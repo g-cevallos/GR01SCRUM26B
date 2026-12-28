@@ -6,6 +6,14 @@ public class Animal {
 
     private static final String ESTADO_INICIAL = "Disponible";
 
+    private String nombre;
+    private String especie;
+    private String raza;
+    private Integer edad;
+    private String sexo;
+    private String tamanio;
+    private LocalDate fechaIngreso;
+    private String origenIngreso;
     private String estado = ESTADO_INICIAL;
 
     public Animal() {
@@ -14,38 +22,47 @@ public class Animal {
     public Animal(String nombre, String especie, String raza,
                   Integer edad, String sexo, String tamanio,
                   LocalDate fechaIngreso, String origenIngreso) {
+
+        this.nombre = nombre;
+        this.especie = especie;
+        this.raza = raza;
+        this.edad = edad;
+        this.sexo = sexo;
+        this.tamanio = tamanio;
+        this.fechaIngreso = fechaIngreso;
+        this.origenIngreso = origenIngreso;
     }
 
     public String getNombre() {
-        return null;
+        return nombre;
     }
 
     public String getEspecie() {
-        return null;
+        return especie;
     }
 
     public String getRaza() {
-        return null;
+        return raza;
     }
 
     public Integer getEdad() {
-        return null;
+        return edad;
     }
 
     public String getSexo() {
-        return null;
+        return sexo;
     }
 
     public String getTamanio() {
-        return null;
+        return tamanio;
     }
 
     public LocalDate getFechaIngreso() {
-        return null;
+        return fechaIngreso;
     }
 
     public String getOrigenIngreso() {
-        return null;
+        return origenIngreso;
     }
 
     public String getEstado() {
