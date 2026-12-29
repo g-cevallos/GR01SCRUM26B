@@ -151,10 +151,7 @@ class AnimalDAOTest {
             "Hembra", "Mediano", FECHA_INGRESO, "Rescate"
         ));
 
-        animalDAO.actualizar(new Animal(
-            id, "Luna", "Perro", null, null,
-            "Hembra", "Mediano", FECHA_INGRESO, null, "Disponible"
-        ));
+        animalDAO.actualizar(animalSinOpcionales(id, "Luna"));
 
         Animal luna = animalDAO.buscarPorId(id).orElseThrow();
         assertAll(
@@ -169,10 +166,7 @@ class AnimalDAOTest {
         long id = registrarAnimal("Luna");
         animalDAO.actualizarEstado(id, "Adoptado");
 
-        animalDAO.actualizar(new Animal(
-            id, "Lunita", "Perro", null, null,
-            "Hembra", "Mediano", FECHA_INGRESO, null, "Disponible"
-        ));
+        animalDAO.actualizar(animalSinOpcionales(id, "Lunita"));
 
         Animal luna = animalDAO.buscarPorId(id).orElseThrow();
         assertEquals("Lunita", luna.getNombre());
@@ -182,14 +176,9 @@ class AnimalDAOTest {
     @Test
     void debeIndicarSiExisteElAnimalQueSeActualiza() throws Exception {
         long id = registrarAnimal("Luna");
-        Animal existente = animalDAO.buscarPorId(id).orElseThrow();
-        Animal inexistente = new Animal(
-            id + 1, "Max", "Perro", null, null,
-            "Macho", "Grande", FECHA_INGRESO, null, "Disponible"
-        );
 
-        assertTrue(animalDAO.actualizar(existente));
-        assertFalse(animalDAO.actualizar(inexistente));
+        assertTrue(animalDAO.actualizar(animalSinOpcionales(id, "Lunita")));
+        assertFalse(animalDAO.actualizar(animalSinOpcionales(id + 1, "Max")));
     }
 
     @Test
@@ -288,6 +277,14 @@ class AnimalDAOTest {
 
         assertTrue(animalDAO.actualizarEstado(id, "Adoptado"));
         assertFalse(animalDAO.actualizarEstado(id + 1, "Adoptado"));
+    }
+
+    /** Animal en estado Disponible, solo con los datos obligatorios. */
+    private Animal animalSinOpcionales(long id, String nombre) {
+        return new Animal(
+            id, nombre, "Perro", null, null,
+            "Hembra", "Mediano", FECHA_INGRESO, null, "Disponible"
+        );
     }
 
     private long registrarAnimal(String nombre) throws Exception {
