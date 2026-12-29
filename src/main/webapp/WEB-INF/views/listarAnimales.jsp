@@ -51,7 +51,15 @@
                 <td><c:out value="${animal.tamanio}"/></td>
                 <td>${animal.fechaIngreso}</td>
                 <td><c:out value="${empty animal.origenIngreso ? 'Pendiente' : animal.origenIngreso}"/></td>
-                <td><c:out value="${animal.estado}"/></td>
+                <td>
+                  <c:choose>
+                    <c:when test="${animal.estado eq 'Disponible'}"><c:set var="claseEstado" value="disponible"/></c:when>
+                    <c:when test="${animal.estado eq 'En proceso de adopción'}"><c:set var="claseEstado" value="en-proceso"/></c:when>
+                    <c:when test="${animal.estado eq 'Adoptado'}"><c:set var="claseEstado" value="adoptado"/></c:when>
+                    <c:otherwise><c:set var="claseEstado" value=""/></c:otherwise>
+                  </c:choose>
+                  <span class="estado ${claseEstado}"><c:out value="${animal.estado}"/></span>
+                </td>
               </tr>
             </c:forEach>
           </tbody>
