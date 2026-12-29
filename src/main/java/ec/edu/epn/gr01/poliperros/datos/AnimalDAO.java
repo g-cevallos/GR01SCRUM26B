@@ -11,6 +11,7 @@ import java.sql.Types;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class AnimalDAO {
 
@@ -19,6 +20,13 @@ public class AnimalDAO {
                    tamanio, fecha_ingreso, origen_ingreso, estado
             FROM animal
             ORDER BY id
+            """;
+
+    private static final String SQL_BUSCAR_POR_ID = """
+            SELECT id, nombre, especie, raza, edad, sexo,
+                   tamanio, fecha_ingreso, origen_ingreso, estado
+            FROM animal
+            WHERE id = ?
             """;
 
     private static final String SQL_REGISTRAR = """
@@ -60,6 +68,22 @@ public class AnimalDAO {
                 animales.add(leerAnimal(resultado));
             }
             return animales;
+        }
+    }
+
+    /** Vacío si no existe un animal con ese ID. */
+    public Optional<Animal> buscarPorId(long id) throws SQLException {
+
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+            SQL_BUSCAR_POR_ID)) {
+
+            sentencia.setLong(1, id);
+
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                return resultado.next()
+                    ? Optional.of(leerAnimal(resultado))
+                    : Optional.empty();
+            }
         }
     }
 
