@@ -279,6 +279,28 @@ class AnimalDAOTest {
         assertFalse(animalDAO.actualizarEstado(id + 1, "Adoptado"));
     }
 
+    @Test
+    void debeListarSoloLosAnimalesDisponibles() throws Exception {
+        long idLuna = registrarAnimal("Luna");
+        long idMax = registrarAnimal("Max");
+        long idToby = registrarAnimal("Toby");
+        animalDAO.actualizarEstado(idMax, "En proceso de adopción");
+        animalDAO.actualizarEstado(idToby, "Adoptado");
+
+        var disponibles = animalDAO.listarDisponibles();
+
+        assertEquals(1, disponibles.size());
+        assertEquals(idLuna, disponibles.get(0).getId());
+        assertEquals("Disponible", disponibles.get(0).getEstado());
+    }
+
+    @Test
+    void debeListarVacioSiNingunAnimalEstaDisponible() throws Exception {
+        animalDAO.actualizarEstado(registrarAnimal("Luna"), "Adoptado");
+
+        assertTrue(animalDAO.listarDisponibles().isEmpty());
+    }
+
     /** Animal en estado Disponible, solo con los datos obligatorios. */
     private Animal animalSinOpcionales(long id, String nombre) {
         return new Animal(
