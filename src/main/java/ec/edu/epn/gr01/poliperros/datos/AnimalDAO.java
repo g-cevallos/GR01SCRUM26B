@@ -25,6 +25,9 @@ public class AnimalDAO {
     private static final String SQL_LISTAR =
         SQL_SELECCIONAR + "ORDER BY id";
 
+    private static final String SQL_LISTAR_DISPONIBLES =
+        SQL_SELECCIONAR + "WHERE estado = 'Disponible' ORDER BY id";
+
     private static final String SQL_BUSCAR_POR_ID =
         SQL_SELECCIONAR + "WHERE id = ?";
 
@@ -70,6 +73,20 @@ public class AnimalDAO {
     public List<Animal> listar() throws SQLException {
 
         try (PreparedStatement sentencia = conexion.prepareStatement(SQL_LISTAR);
+             ResultSet resultado = sentencia.executeQuery()) {
+
+            List<Animal> animales = new ArrayList<>();
+            while (resultado.next()) {
+                animales.add(leerAnimal(resultado));
+            }
+            return animales;
+        }
+    }
+
+    public List<Animal> listarDisponibles() throws SQLException {
+
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+                 SQL_LISTAR_DISPONIBLES);
              ResultSet resultado = sentencia.executeQuery()) {
 
             List<Animal> animales = new ArrayList<>();
