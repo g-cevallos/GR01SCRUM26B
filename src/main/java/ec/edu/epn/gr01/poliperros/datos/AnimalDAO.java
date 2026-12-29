@@ -15,19 +15,18 @@ import java.util.Optional;
 
 public class AnimalDAO {
 
-    private static final String SQL_LISTAR = """
+    /** Columnas que necesita leerAnimal. */
+    private static final String SQL_SELECCIONAR = """
             SELECT id, nombre, especie, raza, edad, sexo,
                    tamanio, fecha_ingreso, origen_ingreso, estado
             FROM animal
-            ORDER BY id
             """;
 
-    private static final String SQL_BUSCAR_POR_ID = """
-            SELECT id, nombre, especie, raza, edad, sexo,
-                   tamanio, fecha_ingreso, origen_ingreso, estado
-            FROM animal
-            WHERE id = ?
-            """;
+    private static final String SQL_LISTAR =
+        SQL_SELECCIONAR + "ORDER BY id";
+
+    private static final String SQL_BUSCAR_POR_ID =
+        SQL_SELECCIONAR + "WHERE id = ?";
 
     private static final String SQL_REGISTRAR = """
             INSERT INTO animal (
