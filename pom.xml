@@ -58,6 +58,13 @@
       <version>${junit.version}</version>
       <scope>test</scope>
     </dependency>
+    <!-- Simula la peticion y la respuesta HTTP en las pruebas de servlets -->
+    <dependency>
+      <groupId>org.mockito</groupId>
+      <artifactId>mockito-core</artifactId>
+      <version>5.25.0</version>
+      <scope>test</scope>
+    </dependency>
   </dependencies>
 
   <build>
