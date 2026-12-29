@@ -29,6 +29,9 @@ public class AnimalDAO {
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
             """;
 
+    private static final String SQL_ACTUALIZAR_ESTADO =
+        "UPDATE animal SET estado = ? WHERE id = ?";
+
     private final Connection conexion;
 
     public AnimalDAO(Connection conexion) {
@@ -63,8 +66,17 @@ public class AnimalDAO {
         }
     }
 
+    /** Devuelve false si no existe un animal con ese ID. */
     public boolean actualizarEstado(long id, String estado) throws SQLException {
-        return false;
+
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+            SQL_ACTUALIZAR_ESTADO)) {
+
+            sentencia.setString(1, estado);
+            sentencia.setLong(2, id);
+
+            return sentencia.executeUpdate() == 1;
+        }
     }
 
     private Animal leerAnimal(ResultSet fila) throws SQLException {
