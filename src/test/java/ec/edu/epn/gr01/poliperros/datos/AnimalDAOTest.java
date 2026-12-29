@@ -159,10 +159,7 @@ class AnimalDAOTest {
 
     @Test
     void debeGuardarElNuevoEstadoDelAnimal() throws Exception {
-        long id = animalDAO.registrar(new Animal(
-            "Luna", "Perro", null, null,
-            "Hembra", "Mediano", FECHA_INGRESO, null
-        ));
+        long id = registrarAnimal("Luna");
 
         animalDAO.actualizarEstado(id, "En proceso de adopción");
         assertEquals("En proceso de adopción",
@@ -174,14 +171,8 @@ class AnimalDAOTest {
 
     @Test
     void debeCambiarSoloElEstadoDelAnimalIndicado() throws Exception {
-        long idLuna = animalDAO.registrar(new Animal(
-            "Luna", "Perro", null, null,
-            "Hembra", "Mediano", FECHA_INGRESO, null
-        ));
-        animalDAO.registrar(new Animal(
-            "Max", "Perro", null, null,
-            "Macho", "Grande", FECHA_INGRESO, null
-        ));
+        long idLuna = registrarAnimal("Luna");
+        registrarAnimal("Max");
 
         animalDAO.actualizarEstado(idLuna, "Adoptado");
 
@@ -191,12 +182,16 @@ class AnimalDAOTest {
 
     @Test
     void debeIndicarSiElAnimalExiste() throws Exception {
-        long id = animalDAO.registrar(new Animal(
-            "Luna", "Perro", null, null,
-            "Hembra", "Mediano", FECHA_INGRESO, null
-        ));
+        long id = registrarAnimal("Luna");
 
         assertTrue(animalDAO.actualizarEstado(id, "Adoptado"));
         assertFalse(animalDAO.actualizarEstado(id + 1, "Adoptado"));
+    }
+
+    private long registrarAnimal(String nombre) throws Exception {
+        return animalDAO.registrar(new Animal(
+            nombre, "Perro", null, null,
+            "Hembra", "Mediano", FECHA_INGRESO, null
+        ));
     }
 }
