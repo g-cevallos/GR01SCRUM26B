@@ -109,3 +109,27 @@ td {
 .vacio {
   background: #f4f6f5;
 }
+
+.estado {
+  display: inline-block;
+  padding: 0.1rem 0.6rem;
+  border-radius: 1rem;
+  background: #e8ecea;
+  font-size: 0.9rem;
+  white-space: nowrap;
+}
+
+.estado.disponible {
+  background: #e3f3ea;
+  color: #14543a;
+}
+
+.estado.en-proceso {
+  background: #fdf0d2;
+  color: #6b4700;
+}
+
+.estado.adoptado {
+  background: #e1eaf7;
+  color: #1d4278;
+}
