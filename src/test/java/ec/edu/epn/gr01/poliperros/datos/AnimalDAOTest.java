@@ -91,6 +91,33 @@ class AnimalDAOTest {
     }
 
     @Test
+    void debeBuscarUnAnimalPorSuId() throws Exception {
+
+        animalDAO.registrar(new Animal(
+            "Luna", "Perro", "Mestizo", 3,
+            "Hembra", "Mediano", FECHA_INGRESO, "Rescate"
+        ));
+        long idMax = animalDAO.registrar(new Animal(
+            "Max", "Gato", null, null,
+            "Macho", "Grande", FECHA_INGRESO, null
+        ));
+
+        Animal encontrado = animalDAO.buscarPorId(idMax).orElseThrow();
+
+        assertAll(
+            () -> assertEquals(idMax, encontrado.getId()),
+            () -> assertEquals("Max", encontrado.getNombre()),
+            () -> assertEquals("Gato", encontrado.getEspecie()),
+            () -> assertEquals("Disponible", encontrado.getEstado())
+        );
+    }
+
+    @Test
+    void debeDevolverVacioSiElAnimalBuscadoNoExiste() throws Exception {
+        assertTrue(animalDAO.buscarPorId(999).isEmpty());
+    }
+
+    @Test
     void debeRegistrarAnimalConTodosSusDatos() throws Exception {
 
         Animal animal = new Animal(
