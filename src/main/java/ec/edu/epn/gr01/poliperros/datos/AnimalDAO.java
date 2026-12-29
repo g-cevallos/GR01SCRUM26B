@@ -63,6 +63,10 @@ public class AnimalDAO {
         }
     }
 
+    public boolean actualizarEstado(long id, String estado) throws SQLException {
+        return false;
+    }
+
     private Animal leerAnimal(ResultSet fila) throws SQLException {
         return new Animal(
             fila.getLong("id"),

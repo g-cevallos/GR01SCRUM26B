@@ -156,4 +156,47 @@ class AnimalDAOTest {
             }
         }
     }
+
+    @Test
+    void debeGuardarElNuevoEstadoDelAnimal() throws Exception {
+        long id = animalDAO.registrar(new Animal(
+            "Luna", "Perro", null, null,
+            "Hembra", "Mediano", FECHA_INGRESO, null
+        ));
+
+        animalDAO.actualizarEstado(id, "En proceso de adopción");
+        assertEquals("En proceso de adopción",
+            animalDAO.listar().get(0).getEstado());
+
+        animalDAO.actualizarEstado(id, "Adoptado");
+        assertEquals("Adoptado", animalDAO.listar().get(0).getEstado());
+    }
+
+    @Test
+    void debeCambiarSoloElEstadoDelAnimalIndicado() throws Exception {
+        long idLuna = animalDAO.registrar(new Animal(
+            "Luna", "Perro", null, null,
+            "Hembra", "Mediano", FECHA_INGRESO, null
+        ));
+        animalDAO.registrar(new Animal(
+            "Max", "Perro", null, null,
+            "Macho", "Grande", FECHA_INGRESO, null
+        ));
+
+        animalDAO.actualizarEstado(idLuna, "Adoptado");
+
+        assertEquals("Adoptado", animalDAO.listar().get(0).getEstado());
+        assertEquals("Disponible", animalDAO.listar().get(1).getEstado());
+    }
+
+    @Test
+    void debeIndicarSiElAnimalExiste() throws Exception {
+        long id = animalDAO.registrar(new Animal(
+            "Luna", "Perro", null, null,
+            "Hembra", "Mediano", FECHA_INGRESO, null
+        ));
+
+        assertTrue(animalDAO.actualizarEstado(id, "Adoptado"));
+        assertFalse(animalDAO.actualizarEstado(id + 1, "Adoptado"));
+    }
 }
