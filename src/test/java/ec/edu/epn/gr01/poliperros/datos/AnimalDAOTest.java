@@ -118,6 +118,81 @@ class AnimalDAOTest {
     }
 
     @Test
+    void debeActualizarSoloLosDatosDelAnimalIndicado() throws Exception {
+        long idLuna = registrarAnimal("Luna");
+        long idMax = registrarAnimal("Max");
+        LocalDate nuevaFecha = FECHA_INGRESO.minusDays(1);
+
+        animalDAO.actualizar(new Animal(
+            idLuna, "Lunita", "Gato", "Siamés", 4,
+            "Macho", "Pequeño", nuevaFecha, "Donación", "Disponible"
+        ));
+
+        Animal luna = animalDAO.buscarPorId(idLuna).orElseThrow();
+        Animal max = animalDAO.buscarPorId(idMax).orElseThrow();
+        assertAll(
+            () -> assertEquals("Lunita", luna.getNombre()),
+            () -> assertEquals("Gato", luna.getEspecie()),
+            () -> assertEquals("Siamés", luna.getRaza()),
+            () -> assertEquals(4, luna.getEdad()),
+            () -> assertEquals("Macho", luna.getSexo()),
+            () -> assertEquals("Pequeño", luna.getTamanio()),
+            () -> assertEquals(nuevaFecha, luna.getFechaIngreso()),
+            () -> assertEquals("Donación", luna.getOrigenIngreso()),
+            () -> assertEquals("Max", max.getNombre()),
+            () -> assertEquals("Perro", max.getEspecie())
+        );
+    }
+
+    @Test
+    void debePermitirQuitarLosDatosOpcionalesAlActualizar() throws Exception {
+        long id = animalDAO.registrar(new Animal(
+            "Luna", "Perro", "Mestizo", 3,
+            "Hembra", "Mediano", FECHA_INGRESO, "Rescate"
+        ));
+
+        animalDAO.actualizar(new Animal(
+            id, "Luna", "Perro", null, null,
+            "Hembra", "Mediano", FECHA_INGRESO, null, "Disponible"
+        ));
+
+        Animal luna = animalDAO.buscarPorId(id).orElseThrow();
+        assertAll(
+            () -> assertNull(luna.getRaza()),
+            () -> assertNull(luna.getEdad()),
+            () -> assertNull(luna.getOrigenIngreso())
+        );
+    }
+
+    @Test
+    void debeConservarElEstadoAlActualizarLosDatos() throws Exception {
+        long id = registrarAnimal("Luna");
+        animalDAO.actualizarEstado(id, "Adoptado");
+
+        animalDAO.actualizar(new Animal(
+            id, "Lunita", "Perro", null, null,
+            "Hembra", "Mediano", FECHA_INGRESO, null, "Disponible"
+        ));
+
+        Animal luna = animalDAO.buscarPorId(id).orElseThrow();
+        assertEquals("Lunita", luna.getNombre());
+        assertEquals("Adoptado", luna.getEstado());
+    }
+
+    @Test
+    void debeIndicarSiExisteElAnimalQueSeActualiza() throws Exception {
+        long id = registrarAnimal("Luna");
+        Animal existente = animalDAO.buscarPorId(id).orElseThrow();
+        Animal inexistente = new Animal(
+            id + 1, "Max", "Perro", null, null,
+            "Macho", "Grande", FECHA_INGRESO, null, "Disponible"
+        );
+
+        assertTrue(animalDAO.actualizar(existente));
+        assertFalse(animalDAO.actualizar(inexistente));
+    }
+
+    @Test
     void debeRegistrarAnimalConTodosSusDatos() throws Exception {
 
         Animal animal = new Animal(
