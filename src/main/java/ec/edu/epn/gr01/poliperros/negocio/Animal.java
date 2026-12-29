@@ -6,6 +6,7 @@ public class Animal {
 
     private static final String ESTADO_INICIAL = "Disponible";
 
+    private Long id;
     private String nombre;
     private String especie;
     private String raza;
@@ -31,6 +32,21 @@ public class Animal {
         this.tamanio = tamanio;
         this.fechaIngreso = fechaIngreso;
         this.origenIngreso = origenIngreso;
+    }
+
+    /** Animal ya guardado: con el ID y el estado que tiene en la base. */
+    public Animal(Long id, String nombre, String especie, String raza,
+                  Integer edad, String sexo, String tamanio,
+                  LocalDate fechaIngreso, String origenIngreso, String estado) {
+
+        this(nombre, especie, raza, edad, sexo, tamanio,
+            fechaIngreso, origenIngreso);
+        this.id = id;
+        this.estado = estado;
+    }
+
+    public Long getId() {
+        return id;
     }
 
     public String getNombre() {

@@ -85,3 +85,27 @@ button {
 button:hover {
   background: #14543a;
 }
+
+main.ancho {
+  max-width: 72rem;
+}
+
+.tabla {
+  overflow-x: auto;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+th,
+td {
+  padding: 0.5rem 0.6rem;
+  border-bottom: 1px solid #d5ddd9;
+  text-align: left;
+}
+
+.vacio {
+  background: #f4f6f5;
+}

@@ -51,6 +51,46 @@ class AnimalDAOTest {
     }
 
     @Test
+    void debeListarLosAnimalesRegistradosPorId() throws Exception {
+
+        long primero = animalDAO.registrar(new Animal(
+            "Luna", "Perro", "Mestizo", 3,
+            "Hembra", "Mediano", FECHA_INGRESO, "Rescate"
+        ));
+        long segundo = animalDAO.registrar(new Animal(
+            "Max", "Gato", null, null,
+            "Macho", "Grande", FECHA_INGRESO, null
+        ));
+
+        var animales = animalDAO.listar();
+
+        assertEquals(2, animales.size());
+        Animal luna = animales.get(0);
+        Animal max = animales.get(1);
+        assertAll(
+            () -> assertEquals(primero, luna.getId()),
+            () -> assertEquals("Luna", luna.getNombre()),
+            () -> assertEquals("Perro", luna.getEspecie()),
+            () -> assertEquals("Mestizo", luna.getRaza()),
+            () -> assertEquals(3, luna.getEdad()),
+            () -> assertEquals("Hembra", luna.getSexo()),
+            () -> assertEquals("Mediano", luna.getTamanio()),
+            () -> assertEquals(FECHA_INGRESO, luna.getFechaIngreso()),
+            () -> assertEquals("Rescate", luna.getOrigenIngreso()),
+            () -> assertEquals("Disponible", luna.getEstado()),
+            () -> assertEquals(segundo, max.getId()),
+            () -> assertNull(max.getRaza()),
+            () -> assertNull(max.getEdad()),
+            () -> assertNull(max.getOrigenIngreso())
+        );
+    }
+
+    @Test
+    void debeListarVacioSiNoHayAnimales() throws Exception {
+        assertTrue(animalDAO.listar().isEmpty());
+    }
+
+    @Test
     void debeRegistrarAnimalConTodosSusDatos() throws Exception {
 
         Animal animal = new Animal(
