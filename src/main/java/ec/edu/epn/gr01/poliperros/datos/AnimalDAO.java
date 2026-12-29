@@ -8,8 +8,18 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.sql.Statement;
 import java.sql.Types;
+import java.time.LocalDate;
+import java.util.ArrayList;
+import java.util.List;
 
 public class AnimalDAO {
+
+    private static final String SQL_LISTAR = """
+            SELECT id, nombre, especie, raza, edad, sexo,
+                   tamanio, fecha_ingreso, origen_ingreso, estado
+            FROM animal
+            ORDER BY id
+            """;
 
     private static final String SQL_REGISTRAR = """
             INSERT INTO animal (
@@ -38,6 +48,34 @@ public class AnimalDAO {
 
             return obtenerIdGenerado(sentencia);
         }
+    }
+
+    public List<Animal> listar() throws SQLException {
+
+        try (PreparedStatement sentencia = conexion.prepareStatement(SQL_LISTAR);
+             ResultSet resultado = sentencia.executeQuery()) {
+
+            List<Animal> animales = new ArrayList<>();
+            while (resultado.next()) {
+                animales.add(leerAnimal(resultado));
+            }
+            return animales;
+        }
+    }
+
+    private Animal leerAnimal(ResultSet fila) throws SQLException {
+        return new Animal(
+            fila.getLong("id"),
+            fila.getString("nombre"),
+            fila.getString("especie"),
+            fila.getString("raza"),
+            fila.getObject("edad", Integer.class),
+            fila.getString("sexo"),
+            fila.getString("tamanio"),
+            fila.getObject("fecha_ingreso", LocalDate.class),
+            fila.getString("origen_ingreso"),
+            fila.getString("estado")
+        );
     }
 
     private void asignarParametros(PreparedStatement sentencia, Animal animal)
