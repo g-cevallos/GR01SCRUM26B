@@ -49,7 +49,7 @@ public class RegistrarAnimalServlet extends HttpServlet {
     protected void doGet(HttpServletRequest req, HttpServletResponse resp)
         throws ServletException, IOException {
 
-        req.getRequestDispatcher(VISTA).forward(req, resp);
+        mostrarFormulario(req, resp);
     }
 
     @Override
@@ -67,13 +67,23 @@ public class RegistrarAnimalServlet extends HttpServlet {
 
         if (!errores.isEmpty()) {
             req.setAttribute("errores", errores);
-            req.getRequestDispatcher(VISTA).forward(req, resp);
+            mostrarFormulario(req, resp);
             return;
         }
 
+        long id = registrar(animal);
+        resp.sendRedirect(req.getContextPath() + "/animales/registrar?id=" + id);
+    }
+
+    private void mostrarFormulario(HttpServletRequest req, HttpServletResponse resp)
+        throws ServletException, IOException {
+
+        req.getRequestDispatcher(VISTA).forward(req, resp);
+    }
+
+    private long registrar(Animal animal) throws ServletException {
         try (Connection conexion = fuenteDatos.getConnection()) {
-            long id = new AnimalDAO(conexion).registrar(animal);
-            resp.sendRedirect(req.getContextPath() + "/animales/registrar?id=" + id);
+            return new AnimalDAO(conexion).registrar(animal);
         } catch (SQLException e) {
             throw new ServletException("No se pudo registrar el animal.", e);
         }

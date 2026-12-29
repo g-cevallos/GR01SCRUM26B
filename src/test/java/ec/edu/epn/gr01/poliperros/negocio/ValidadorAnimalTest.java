@@ -1,6 +1,8 @@
 package ec.edu.epn.gr01.poliperros.negocio;
 
+import java.time.Clock;
 import java.time.LocalDate;
+import java.time.ZoneOffset;
 import java.util.List;
 import java.util.Map;
 
@@ -12,7 +14,11 @@ class ValidadorAnimalTest {
 
     private static final LocalDate FECHA_INGRESO = LocalDate.of(2026, 1, 15);
 
-    private final ValidadorAnimal validador = new ValidadorAnimal();
+    private static final LocalDate HOY = LocalDate.of(2026, 6, 15);
+
+    private final ValidadorAnimal validador = new ValidadorAnimal(
+        Clock.fixed(HOY.atStartOfDay(ZoneOffset.UTC).toInstant(), ZoneOffset.UTC)
+    );
 
     @Test
     void debeAceptarAnimalSoloConDatosObligatorios() {
@@ -65,13 +71,13 @@ class ValidadorAnimalTest {
         assertEquals(
             Map.of("fechaIngreso",
                 "La fecha de ingreso no puede ser posterior a hoy. Corríjala."),
-            validador.validar(animalIngresadoEl(LocalDate.now().plusDays(1)))
+            validador.validar(animalIngresadoEl(HOY.plusDays(1)))
         );
     }
 
     @Test
     void debeAceptarFechaDeIngresoDeHoy() {
-        assertTrue(validador.validar(animalIngresadoEl(LocalDate.now())).isEmpty());
+        assertTrue(validador.validar(animalIngresadoEl(HOY)).isEmpty());
     }
 
     @Test
