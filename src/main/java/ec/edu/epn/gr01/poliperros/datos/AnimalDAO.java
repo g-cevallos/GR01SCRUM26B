@@ -11,15 +11,22 @@ import java.sql.Types;
 import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 public class AnimalDAO {
 
-    private static final String SQL_LISTAR = """
+    /** Columnas que necesita leerAnimal. */
+    private static final String SQL_SELECCIONAR = """
             SELECT id, nombre, especie, raza, edad, sexo,
                    tamanio, fecha_ingreso, origen_ingreso, estado
             FROM animal
-            ORDER BY id
             """;
+
+    private static final String SQL_LISTAR =
+        SQL_SELECCIONAR + "ORDER BY id";
+
+    private static final String SQL_BUSCAR_POR_ID =
+        SQL_SELECCIONAR + "WHERE id = ?";
 
     private static final String SQL_REGISTRAR = """
             INSERT INTO animal (
@@ -27,6 +34,13 @@ public class AnimalDAO {
                 tamanio, fecha_ingreso, origen_ingreso
             )
             VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+            """;
+
+    private static final String SQL_ACTUALIZAR = """
+            UPDATE animal
+            SET nombre = ?, especie = ?, raza = ?, edad = ?, sexo = ?,
+                tamanio = ?, fecha_ingreso = ?, origen_ingreso = ?
+            WHERE id = ?
             """;
 
     private static final String SQL_ACTUALIZAR_ESTADO =
@@ -63,6 +77,38 @@ public class AnimalDAO {
                 animales.add(leerAnimal(resultado));
             }
             return animales;
+        }
+    }
+
+    /** Vacío si no existe un animal con ese ID. */
+    public Optional<Animal> buscarPorId(long id) throws SQLException {
+
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+            SQL_BUSCAR_POR_ID)) {
+
+            sentencia.setLong(1, id);
+
+            try (ResultSet resultado = sentencia.executeQuery()) {
+                return resultado.next()
+                    ? Optional.of(leerAnimal(resultado))
+                    : Optional.empty();
+            }
+        }
+    }
+
+    /**
+     * Guarda los datos del animal, pero no su estado, que solo cambia con
+     * actualizarEstado. Devuelve false si no existe un animal con ese ID.
+     */
+    public boolean actualizar(Animal animal) throws SQLException {
+
+        try (PreparedStatement sentencia = conexion.prepareStatement(
+            SQL_ACTUALIZAR)) {
+
+            asignarParametros(sentencia, animal);
+            sentencia.setLong(9, animal.getId());
+
+            return sentencia.executeUpdate() == 1;
         }
     }
 

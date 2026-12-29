@@ -11,9 +11,6 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
-import java.time.LocalDate;
-import java.time.format.DateTimeParseException;
-import java.util.LinkedHashMap;
 import java.util.Map;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
@@ -58,12 +55,8 @@ public class RegistrarAnimalServlet extends HttpServlet {
 
         req.setCharacterEncoding("UTF-8");
 
-        Map<String, String> erroresDeFormato = new LinkedHashMap<>();
-        Animal animal = leerAnimal(req, erroresDeFormato);
-
-        Map<String, String> errores = validador.validar(animal);
-        // Un dato mal escrito no debe informarse como faltante.
-        errores.putAll(erroresDeFormato);
+        FormularioAnimal formulario = new FormularioAnimal(req, null);
+        Map<String, String> errores = formulario.validar(validador);
 
         if (!errores.isEmpty()) {
             req.setAttribute("errores", errores);
@@ -71,7 +64,7 @@ public class RegistrarAnimalServlet extends HttpServlet {
             return;
         }
 
-        long id = registrar(animal);
+        long id = registrar(formulario.getAnimal());
         resp.sendRedirect(req.getContextPath() + "/animales/registrar?id=" + id);
     }
 
@@ -87,44 +80,5 @@ public class RegistrarAnimalServlet extends HttpServlet {
         } catch (SQLException e) {
             throw new ServletException("No se pudo registrar el animal.", e);
         }
-    }
-
-    private Animal leerAnimal(HttpServletRequest req, Map<String, String> errores) {
-        return new Animal(
-            leerTexto(req, "nombre"),
-            leerTexto(req, "especie"),
-            leerTexto(req, "raza"),
-            leerEdad(req, errores),
-            leerTexto(req, "sexo"),
-            leerTexto(req, "tamanio"),
-            leerFechaIngreso(req, errores),
-            leerTexto(req, "origenIngreso")
-        );
-    }
-
-    private Integer leerEdad(HttpServletRequest req, Map<String, String> errores) {
-        String edad = leerTexto(req, "edad");
-        try {
-            return edad == null ? null : Integer.valueOf(edad);
-        } catch (NumberFormatException e) {
-            errores.put("edad", "La edad debe ser un número entero.");
-            return null;
-        }
-    }
-
-    private LocalDate leerFechaIngreso(HttpServletRequest req, Map<String, String> errores) {
-        String fecha = leerTexto(req, "fechaIngreso");
-        try {
-            return fecha == null ? null : LocalDate.parse(fecha);
-        } catch (DateTimeParseException e) {
-            errores.put("fechaIngreso", "La fecha de ingreso no es válida.");
-            return null;
-        }
-    }
-
-    /** Un campo vacío o ausente es un dato sin completar: null. */
-    private String leerTexto(HttpServletRequest req, String campo) {
-        String valor = req.getParameter(campo);
-        return valor == null || valor.isBlank() ? null : valor;
     }
 }
