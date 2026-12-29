@@ -71,30 +71,11 @@ public class AnimalDAO {
     }
 
     public List<Animal> listar() throws SQLException {
-
-        try (PreparedStatement sentencia = conexion.prepareStatement(SQL_LISTAR);
-             ResultSet resultado = sentencia.executeQuery()) {
-
-            List<Animal> animales = new ArrayList<>();
-            while (resultado.next()) {
-                animales.add(leerAnimal(resultado));
-            }
-            return animales;
-        }
+        return consultarLista(SQL_LISTAR);
     }
 
     public List<Animal> listarDisponibles() throws SQLException {
-
-        try (PreparedStatement sentencia = conexion.prepareStatement(
-                 SQL_LISTAR_DISPONIBLES);
-             ResultSet resultado = sentencia.executeQuery()) {
-
-            List<Animal> animales = new ArrayList<>();
-            while (resultado.next()) {
-                animales.add(leerAnimal(resultado));
-            }
-            return animales;
-        }
+        return consultarLista(SQL_LISTAR_DISPONIBLES);
     }
 
     /** Vacío si no existe un animal con ese ID. */
@@ -139,6 +120,19 @@ public class AnimalDAO {
             sentencia.setLong(2, id);
 
             return sentencia.executeUpdate() == 1;
+        }
+    }
+
+    private List<Animal> consultarLista(String sql) throws SQLException {
+
+        try (PreparedStatement sentencia = conexion.prepareStatement(sql);
+             ResultSet resultado = sentencia.executeQuery()) {
+
+            List<Animal> animales = new ArrayList<>();
+            while (resultado.next()) {
+                animales.add(leerAnimal(resultado));
+            }
+            return animales;
         }
     }
 
