@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
 </head>
 <body>
+<%-- CambioEstado decide qué cambios se confirman; la vista no repite la regla. --%>
+<jsp:useBean id="cambioEstado" class="ec.edu.epn.gr01.poliperros.negocio.CambioEstado"/>
 <main class="ancho">
   <h1>Animales registrados</h1>
 
@@ -36,6 +38,7 @@
               <th scope="col">Fecha de ingreso</th>
               <th scope="col">Origen de ingreso</th>
               <th scope="col">Estado</th>
+              <th scope="col">Cambiar estado</th>
             </tr>
           </thead>
           <tbody>
@@ -60,6 +63,21 @@
                   </c:choose>
                   <span class="estado ${claseEstado}"><c:out value="${animal.estado}"/></span>
                 </td>
+                <td>
+                  <form class="cambio-estado" method="post"
+                        action="${pageContext.request.contextPath}/animales/estado"
+                        data-nombre="<c:out value='${animal.nombre}'/>">
+                    <input type="hidden" name="id" value="${animal.id}">
+                    <select name="estado" aria-label="Nuevo estado de <c:out value='${animal.nombre}'/>">
+                      <c:forEach var="opcion" items="Disponible,En proceso de adopción,Adoptado">
+                        <option value="${opcion}"
+                                data-confirmar="${cambioEstado.requiereConfirmacion(animal.estado, opcion)}"
+                                ${animal.estado eq opcion ? 'selected' : ''}>${opcion}</option>
+                      </c:forEach>
+                    </select>
+                    <button type="submit">Cambiar</button>
+                  </form>
+                </td>
               </tr>
             </c:forEach>
           </tbody>
@@ -68,5 +86,18 @@
     </c:otherwise>
   </c:choose>
 </main>
+<script>
+  document.querySelectorAll('.cambio-estado').forEach(function (formulario) {
+    formulario.addEventListener('submit', function (evento) {
+      var opcion = formulario.elements.estado.selectedOptions[0];
+      var pregunta = formulario.dataset.nombre
+        + ' está adoptado. ¿Confirma que vuelve a estar disponible?';
+      if (opcion.dataset.confirmar === 'true' && !window.confirm(pregunta)) {
+        evento.preventDefault();
+        formulario.reset();
+      }
+    });
+  });
+</script>
 </body>
 </html>
