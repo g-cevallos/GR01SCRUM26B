@@ -5,6 +5,7 @@ public class CambioEstado {
 
     private static final String ADOPTADO = "Adoptado";
     private static final String DISPONIBLE = "Disponible";
+    private static final String EN_PROCESO = "En proceso de adopción";
 
     /** Un animal adoptado que regresa exige confirmar antes de guardar. */
     public boolean requiereConfirmacion(String estadoActual, String estadoNuevo) {
@@ -12,6 +13,8 @@ public class CambioEstado {
     }
 
     public boolean esEstadoValido(String estado) {
-        return false;
+        return DISPONIBLE.equals(estado)
+            || EN_PROCESO.equals(estado)
+            || ADOPTADO.equals(estado);
     }
 }
