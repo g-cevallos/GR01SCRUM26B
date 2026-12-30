@@ -59,18 +59,19 @@ public class CambiarEstadoServlet extends HttpServlet {
             return;
         }
 
-        boolean existe;
-        try (Connection conexion = fuenteDatos.getConnection()) {
-            existe = new AnimalDAO(conexion).actualizarEstado(id, estado);
-        } catch (SQLException e) {
-            throw new ServletException("No se pudo cambiar el estado del animal.", e);
-        }
-
-        if (!existe) {
+        if (!guardar(id, estado)) {
             resp.sendError(HttpServletResponse.SC_NOT_FOUND);
             return;
         }
 
         resp.sendRedirect(req.getContextPath() + "/animales");
+    }
+
+    private boolean guardar(long id, String estado) throws ServletException {
+        try (Connection conexion = fuenteDatos.getConnection()) {
+            return new AnimalDAO(conexion).actualizarEstado(id, estado);
+        } catch (SQLException e) {
+            throw new ServletException("No se pudo cambiar el estado del animal.", e);
+        }
     }
 }

@@ -62,8 +62,7 @@ class CambiarEstadoServletTest {
 
     @Test
     void debeIniciarElProcesoDeAdopcionYVolverAlListado() throws Exception {
-        when(peticion.getParameter("id")).thenReturn(String.valueOf(idLuna));
-        when(peticion.getParameter("estado")).thenReturn("En proceso de adopción");
+        pedirCambio(String.valueOf(idLuna), "En proceso de adopción");
 
         servlet.doPost(peticion, respuesta);
 
@@ -76,8 +75,7 @@ class CambiarEstadoServletTest {
     @Test
     void debeConcretarLaAdopcionYDejarDeContarComoDisponible() throws Exception {
         animalDAO.actualizarEstado(idLuna, "En proceso de adopción");
-        when(peticion.getParameter("id")).thenReturn(String.valueOf(idLuna));
-        when(peticion.getParameter("estado")).thenReturn("Adoptado");
+        pedirCambio(String.valueOf(idLuna), "Adoptado");
 
         servlet.doPost(peticion, respuesta);
 
@@ -89,8 +87,7 @@ class CambiarEstadoServletTest {
 
     @Test
     void debeResponder400SiElEstadoNoEsValidoSinGuardar() throws Exception {
-        when(peticion.getParameter("id")).thenReturn(String.valueOf(idLuna));
-        when(peticion.getParameter("estado")).thenReturn("Perdido");
+        pedirCambio(String.valueOf(idLuna), "Perdido");
 
         servlet.doPost(peticion, respuesta);
 
@@ -102,8 +99,7 @@ class CambiarEstadoServletTest {
 
     @Test
     void debeResponder404SiElAnimalNoExiste() throws Exception {
-        when(peticion.getParameter("id")).thenReturn("999");
-        when(peticion.getParameter("estado")).thenReturn("Adoptado");
+        pedirCambio("999", "Adoptado");
 
         servlet.doPost(peticion, respuesta);
 
@@ -113,8 +109,7 @@ class CambiarEstadoServletTest {
 
     @Test
     void debeResponder404SiElIdNoEsUnNumero() throws Exception {
-        when(peticion.getParameter("id")).thenReturn("abc");
-        when(peticion.getParameter("estado")).thenReturn("Adoptado");
+        pedirCambio("abc", "Adoptado");
 
         servlet.doPost(peticion, respuesta);
 
@@ -125,5 +120,10 @@ class CambiarEstadoServletTest {
     void debeFallarAlIniciarSiTomcatNoTieneLaBaseDeDatos() {
         assertThrows(ServletException.class,
             () -> new CambiarEstadoServlet().init());
+    }
+
+    private void pedirCambio(String id, String estado) {
+        when(peticion.getParameter("id")).thenReturn(id);
+        when(peticion.getParameter("estado")).thenReturn(estado);
     }
 }
