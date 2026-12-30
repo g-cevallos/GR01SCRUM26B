@@ -133,3 +133,51 @@ td {
   background: #e1eaf7;
   color: #1d4278;
 }
+
+/* Catálogo público: tarjetas que se acomodan al ancho de la pantalla. */
+.catalogo {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(min(100%, 14rem), 1fr));
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.tarjeta {
+  min-width: 0;
+  padding: 1rem;
+  border: 1px solid #d5ddd9;
+  border-radius: 8px;
+  overflow-wrap: anywhere;
+}
+
+.tarjeta h2 {
+  margin: 0 0 0.5rem;
+  color: #14543a;
+  font-size: 1.25rem;
+}
+
+.tarjeta dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 0.25rem 0.75rem;
+  margin: 0;
+}
+
+.tarjeta dt {
+  font-weight: 600;
+}
+
+.tarjeta dd {
+  margin: 0;
+}
+
+@media (max-width: 40rem) {
+  main.publico {
+    margin: 0;
+    padding: 1rem;
+    border: 0;
+    border-radius: 0;
+  }
+}
