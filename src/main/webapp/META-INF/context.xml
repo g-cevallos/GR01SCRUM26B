@@ -1,0 +1,15 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!--
+  Conexión a MySQL que usan los Servlets (jdbc/poliperros).
+  La clave de cada integrante se pasa a Tomcat como opción de la VM y nunca se
+  escribe aquí: el repositorio es público. Ver db/README.md.
+-->
+<Context>
+  <Resource name="jdbc/poliperros"
+            auth="Container"
+            type="javax.sql.DataSource"
+            driverClassName="com.mysql.cj.jdbc.Driver"
+            url="${poliperros.db.url:-jdbc:mysql://localhost:3306/poliperros}"
+            username="${poliperros.db.usuario:-root}"
+            password="${poliperros.db.clave}"/>
+</Context>
