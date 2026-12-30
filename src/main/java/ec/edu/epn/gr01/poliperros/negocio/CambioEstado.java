@@ -10,4 +10,8 @@ public class CambioEstado {
     public boolean requiereConfirmacion(String estadoActual, String estadoNuevo) {
         return ADOPTADO.equals(estadoActual) && DISPONIBLE.equals(estadoNuevo);
     }
+
+    public boolean esEstadoValido(String estado) {
+        return false;
+    }
 }

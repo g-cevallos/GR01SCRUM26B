@@ -24,4 +24,22 @@ class CambioEstadoTest {
         assertFalse(cambio.requiereConfirmacion(
             "En proceso de adopción", "Adoptado"));
     }
+
+    @Test
+    void debeAceptarLosTresEstadosDelAnimal() {
+        assertAll(
+            () -> assertTrue(cambio.esEstadoValido("Disponible")),
+            () -> assertTrue(cambio.esEstadoValido("En proceso de adopción")),
+            () -> assertTrue(cambio.esEstadoValido("Adoptado"))
+        );
+    }
+
+    @Test
+    void debeRechazarUnEstadoDesconocidoOAusente() {
+        assertAll(
+            () -> assertFalse(cambio.esEstadoValido("Perdido")),
+            () -> assertFalse(cambio.esEstadoValido("")),
+            () -> assertFalse(cambio.esEstadoValido(null))
+        );
+    }
 }
