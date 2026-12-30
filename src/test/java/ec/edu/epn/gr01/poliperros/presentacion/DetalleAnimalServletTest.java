@@ -16,15 +16,18 @@ import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.NullSource;
 import org.junit.jupiter.params.provider.ValueSource;
 import org.mockito.ArgumentCaptor;
 
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertArrayEquals;
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
 import static org.junit.jupiter.api.Assertions.assertNull;
-import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.any;
+import static org.mockito.ArgumentMatchers.anyBoolean;
+import static org.mockito.ArgumentMatchers.anyString;
 import static org.mockito.ArgumentMatchers.eq;
 import static org.mockito.Mockito.mock;
 import static org.mockito.Mockito.never;
@@ -69,8 +72,8 @@ class DetalleAnimalServletTest {
     void debeExponerLaRutaPublicaDelDetalle() {
         WebServlet ruta = DetalleAnimalServlet.class.getAnnotation(WebServlet.class);
 
-        assertArrayEquals(new String[]{"/catalogo/detalle"},
-            ruta == null ? new String[0] : ruta.value());
+        assertNotNull(ruta);
+        assertArrayEquals(new String[]{"/catalogo/detalle"}, ruta.value());
     }
 
     @Test
@@ -100,14 +103,12 @@ class DetalleAnimalServletTest {
         );
         verify(detalle).forward(peticion, respuesta);
         verify(peticion, never()).getSession();
-        verify(peticion, never()).getSession(org.mockito.ArgumentMatchers.anyBoolean());
+        verify(peticion, never()).getSession(anyBoolean());
     }
 
     @Test
     void debeConservarAusentesLosDatosOpcionalesNoRegistrados() throws Exception {
-        long id = animalDAO.registrar(new Animal(
-            "Luna", "Perro", null, null, "Hembra", "Mediano", FECHA_INGRESO, null
-        ));
+        long id = registrarAnimalConEdad(null);
         when(peticion.getParameter("id")).thenReturn(Long.toString(id));
 
         servlet.doGet(peticion, respuesta);
@@ -123,9 +124,7 @@ class DetalleAnimalServletTest {
 
     @Test
     void debeConservarLaEdadCero() throws Exception {
-        long id = animalDAO.registrar(new Animal(
-            "Luna", "Perro", null, 0, "Hembra", "Mediano", FECHA_INGRESO, null
-        ));
+        long id = registrarAnimalConEdad(0);
         when(peticion.getParameter("id")).thenReturn(Long.toString(id));
 
         servlet.doGet(peticion, respuesta);
@@ -134,17 +133,11 @@ class DetalleAnimalServletTest {
         verify(detalle).forward(peticion, respuesta);
     }
 
-    @Test
-    void debeResponder404SiFaltaElId() throws Exception {
-        servlet.doGet(peticion, respuesta);
-
-        verify(respuesta).sendError(HttpServletResponse.SC_NOT_FOUND);
-        verify(peticion, never()).getRequestDispatcher(anyString());
-    }
-
-    @Test
-    void debeResponder404SiElIdNoEsUnNumero() throws Exception {
-        when(peticion.getParameter("id")).thenReturn("Luna");
+    @ParameterizedTest
+    @NullSource
+    @ValueSource(strings = "Luna")
+    void debeResponder404SiElIdFaltaONoEsUnNumero(String id) throws Exception {
+        when(peticion.getParameter("id")).thenReturn(id);
 
         servlet.doGet(peticion, respuesta);
 
@@ -167,9 +160,7 @@ class DetalleAnimalServletTest {
     void debeVolverAlCatalogoConAvisoSiElAnimalDejoDeEstarDisponible(String estado)
         throws Exception {
 
-        long id = animalDAO.registrar(new Animal(
-            "Luna", "Perro", null, null, "Hembra", "Mediano", FECHA_INGRESO, null
-        ));
+        long id = registrarAnimalConEdad(null);
         animalDAO.actualizarEstado(id, estado);
         when(peticion.getParameter("id")).thenReturn(Long.toString(id));
         when(peticion.getContextPath()).thenReturn("/GR01SCRUM26B");
@@ -179,6 +170,12 @@ class DetalleAnimalServletTest {
         verify(respuesta).sendRedirect("/GR01SCRUM26B/catalogo?aviso=animal-no-disponible");
         verify(peticion, never()).setAttribute(eq("animal"), any());
         verify(peticion, never()).getRequestDispatcher(anyString());
+    }
+
+    private long registrarAnimalConEdad(Integer edad) throws Exception {
+        return animalDAO.registrar(new Animal(
+            "Luna", "Perro", null, edad, "Hembra", "Mediano", FECHA_INGRESO, null
+        ));
     }
 
     private Animal animalEnviado() {
