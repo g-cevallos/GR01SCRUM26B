@@ -86,6 +86,32 @@ class CambiarEstadoServletTest {
     }
 
     @Test
+    void debePedirConfirmacionAlVolverDeAdoptadoADisponibleSinGuardar() throws Exception {
+        animalDAO.actualizarEstado(idLuna, "Adoptado");
+        pedirCambio(String.valueOf(idLuna), "Disponible");
+
+        servlet.doPost(peticion, respuesta);
+
+        assertEquals("Adoptado",
+            animalDAO.buscarPorId(idLuna).orElseThrow().getEstado());
+        verify(respuesta).sendError(HttpServletResponse.SC_CONFLICT);
+        verify(respuesta, never()).sendRedirect(anyString());
+    }
+
+    @Test
+    void debeVolverADisponibleSiElEncargadoConfirma() throws Exception {
+        animalDAO.actualizarEstado(idLuna, "Adoptado");
+        pedirCambio(String.valueOf(idLuna), "Disponible");
+        when(peticion.getParameter("confirmado")).thenReturn("true");
+
+        servlet.doPost(peticion, respuesta);
+
+        assertEquals("Disponible",
+            animalDAO.buscarPorId(idLuna).orElseThrow().getEstado());
+        verify(respuesta).sendRedirect("/GR01SCRUM26B/animales");
+    }
+
+    @Test
     void debeResponder400SiElEstadoNoEsValidoSinGuardar() throws Exception {
         pedirCambio(String.valueOf(idLuna), "Perdido");
 
