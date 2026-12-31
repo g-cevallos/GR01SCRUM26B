@@ -1,6 +1,7 @@
 package ec.edu.epn.gr01.poliperros.presentacion;
 
 import ec.edu.epn.gr01.poliperros.datos.AnimalDAO;
+import ec.edu.epn.gr01.poliperros.negocio.Animal;
 import ec.edu.epn.gr01.poliperros.negocio.CambioEstado;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.annotation.WebServlet;
@@ -10,6 +11,7 @@ import jakarta.servlet.http.HttpServletResponse;
 import java.io.IOException;
 import java.sql.Connection;
 import java.sql.SQLException;
+import java.util.Optional;
 import javax.naming.InitialContext;
 import javax.naming.NamingException;
 import javax.sql.DataSource;
@@ -59,19 +61,26 @@ public class CambiarEstadoServlet extends HttpServlet {
             return;
         }
 
-        if (!guardar(id, estado)) {
-            resp.sendError(HttpServletResponse.SC_NOT_FOUND);
-            return;
-        }
-
-        resp.sendRedirect(req.getContextPath() + "/animales");
-    }
-
-    private boolean guardar(long id, String estado) throws ServletException {
         try (Connection conexion = fuenteDatos.getConnection()) {
-            return new AnimalDAO(conexion).actualizarEstado(id, estado);
+            AnimalDAO animalDAO = new AnimalDAO(conexion);
+
+            Optional<Animal> animal = animalDAO.buscarPorId(id);
+            if (animal.isEmpty()) {
+                resp.sendError(HttpServletResponse.SC_NOT_FOUND);
+                return;
+            }
+
+            if (cambioEstado.requiereConfirmacion(animal.get().getEstado(), estado)
+                && !"true".equals(req.getParameter("confirmado"))) {
+                resp.sendError(HttpServletResponse.SC_CONFLICT);
+                return;
+            }
+
+            animalDAO.actualizarEstado(id, estado);
         } catch (SQLException e) {
             throw new ServletException("No se pudo cambiar el estado del animal.", e);
         }
+
+        resp.sendRedirect(req.getContextPath() + "/animales");
     }
 }
