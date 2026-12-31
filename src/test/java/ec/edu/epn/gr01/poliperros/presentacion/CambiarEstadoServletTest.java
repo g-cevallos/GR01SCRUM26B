@@ -66,8 +66,7 @@ class CambiarEstadoServletTest {
 
         servlet.doPost(peticion, respuesta);
 
-        assertEquals("En proceso de adopción",
-            animalDAO.buscarPorId(idLuna).orElseThrow().getEstado());
+        assertEquals("En proceso de adopción", estadoDeLuna());
         verify(respuesta).sendRedirect("/GR01SCRUM26B/animales");
         verify(peticion).setCharacterEncoding("UTF-8");
     }
@@ -79,8 +78,7 @@ class CambiarEstadoServletTest {
 
         servlet.doPost(peticion, respuesta);
 
-        assertEquals("Adoptado",
-            animalDAO.buscarPorId(idLuna).orElseThrow().getEstado());
+        assertEquals("Adoptado", estadoDeLuna());
         assertTrue(animalDAO.listarDisponibles().isEmpty());
         verify(respuesta).sendRedirect("/GR01SCRUM26B/animales");
     }
@@ -92,8 +90,7 @@ class CambiarEstadoServletTest {
 
         servlet.doPost(peticion, respuesta);
 
-        assertEquals("Adoptado",
-            animalDAO.buscarPorId(idLuna).orElseThrow().getEstado());
+        assertEquals("Adoptado", estadoDeLuna());
         verify(respuesta).sendError(HttpServletResponse.SC_CONFLICT);
         verify(respuesta, never()).sendRedirect(anyString());
     }
@@ -106,8 +103,7 @@ class CambiarEstadoServletTest {
 
         servlet.doPost(peticion, respuesta);
 
-        assertEquals("Disponible",
-            animalDAO.buscarPorId(idLuna).orElseThrow().getEstado());
+        assertEquals("Disponible", estadoDeLuna());
         verify(respuesta).sendRedirect("/GR01SCRUM26B/animales");
     }
 
@@ -117,8 +113,7 @@ class CambiarEstadoServletTest {
 
         servlet.doPost(peticion, respuesta);
 
-        assertEquals("Disponible",
-            animalDAO.buscarPorId(idLuna).orElseThrow().getEstado());
+        assertEquals("Disponible", estadoDeLuna());
         verify(respuesta).sendError(HttpServletResponse.SC_BAD_REQUEST);
         verify(respuesta, never()).sendRedirect(anyString());
     }
@@ -151,5 +146,9 @@ class CambiarEstadoServletTest {
     private void pedirCambio(String id, String estado) {
         when(peticion.getParameter("id")).thenReturn(id);
         when(peticion.getParameter("estado")).thenReturn(estado);
+    }
+
+    private String estadoDeLuna() throws Exception {
+        return animalDAO.buscarPorId(idLuna).orElseThrow().getEstado();
     }
 }

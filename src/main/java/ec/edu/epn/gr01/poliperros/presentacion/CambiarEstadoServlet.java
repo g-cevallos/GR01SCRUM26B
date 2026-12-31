@@ -70,8 +70,7 @@ public class CambiarEstadoServlet extends HttpServlet {
                 return;
             }
 
-            if (cambioEstado.requiereConfirmacion(animal.get().getEstado(), estado)
-                && !"true".equals(req.getParameter("confirmado"))) {
+            if (faltaConfirmar(req, animal.get(), estado)) {
                 resp.sendError(HttpServletResponse.SC_CONFLICT);
                 return;
             }
@@ -82,5 +81,11 @@ public class CambiarEstadoServlet extends HttpServlet {
         }
 
         resp.sendRedirect(req.getContextPath() + "/animales");
+    }
+
+    /** La vista envía confirmado=true cuando el encargado acepta el cambio. */
+    private boolean faltaConfirmar(HttpServletRequest req, Animal animal, String estado) {
+        return cambioEstado.requiereConfirmacion(animal.getEstado(), estado)
+            && !"true".equals(req.getParameter("confirmado"));
     }
 }
