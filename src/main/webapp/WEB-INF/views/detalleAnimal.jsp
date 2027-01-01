@@ -16,9 +16,9 @@
       <dt>Especie</dt>
       <dd><c:out value="${animal.especie}"/></dd>
       <dt>Raza</dt>
-      <dd><c:out value="${animal.raza}"/></dd>
+      <dd><c:out value="${animal.raza}" default="No registrado"/></dd>
       <dt>Edad (años)</dt>
-      <dd><c:out value="${animal.edad}"/></dd>
+      <dd><c:out value="${animal.edad}" default="No registrado"/></dd>
       <dt>Sexo</dt>
       <dd><c:out value="${animal.sexo}"/></dd>
       <dt>Tamaño</dt>
