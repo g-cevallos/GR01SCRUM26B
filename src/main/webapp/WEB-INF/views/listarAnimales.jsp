@@ -38,7 +38,7 @@
               <th scope="col">Fecha de ingreso</th>
               <th scope="col">Origen de ingreso</th>
               <th scope="col">Estado</th>
-              <th scope="col">Cambiar estado</th>
+              <th scope="col">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -64,21 +64,8 @@
                   <span class="estado ${claseEstado}"><c:out value="${animal.estado}"/></span>
                 </td>
                 <td>
-                  <form class="cambio-estado" method="post"
-                        action="${pageContext.request.contextPath}/animales/estado"
-                        data-nombre="<c:out value='${animal.nombre}'/>">
-                    <input type="hidden" name="id" value="${animal.id}">
-                    <%-- El servlet exige confirmado=true para los cambios que se confirman. --%>
-                    <input type="hidden" name="confirmado" value="false">
-                    <select name="estado" aria-label="Nuevo estado de <c:out value='${animal.nombre}'/>">
-                      <c:forEach var="opcion" items="Disponible,En proceso de adopción,Adoptado">
-                        <option value="${opcion}"
-                                data-confirmar="${cambioEstado.requiereConfirmacion(animal.estado, opcion)}"
-                                ${animal.estado eq opcion ? 'selected' : ''}>${opcion}</option>
-                      </c:forEach>
-                    </select>
-                    <button type="submit">Cambiar</button>
-                  </form>
+                  <a href="${pageContext.request.contextPath}/animales/editar?id=${animal.id}"
+                     aria-label="Editar a <c:out value='${animal.nombre}'/>">Editar</a>
                 </td>
               </tr>
             </c:forEach>
