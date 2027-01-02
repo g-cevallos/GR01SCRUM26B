@@ -68,6 +68,8 @@
                         action="${pageContext.request.contextPath}/animales/estado"
                         data-nombre="<c:out value='${animal.nombre}'/>">
                     <input type="hidden" name="id" value="${animal.id}">
+                    <%-- El servlet exige confirmado=true para los cambios que se confirman. --%>
+                    <input type="hidden" name="confirmado" value="false">
                     <select name="estado" aria-label="Nuevo estado de <c:out value='${animal.nombre}'/>">
                       <c:forEach var="opcion" items="Disponible,En proceso de adopción,Adoptado">
                         <option value="${opcion}"
@@ -92,7 +94,10 @@
       var opcion = formulario.elements.estado.selectedOptions[0];
       var pregunta = formulario.dataset.nombre
         + ' está adoptado. ¿Confirma que vuelve a estar disponible?';
-      if (opcion.dataset.confirmar === 'true' && !window.confirm(pregunta)) {
+      var porConfirmar = opcion.dataset.confirmar === 'true';
+      var acepta = porConfirmar && window.confirm(pregunta);
+      formulario.elements.confirmado.value = String(acepta);
+      if (porConfirmar && !acepta) {
         evento.preventDefault();
         formulario.reset();
       }
