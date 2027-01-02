@@ -36,6 +36,7 @@
               <th scope="col">Fecha de ingreso</th>
               <th scope="col">Origen de ingreso</th>
               <th scope="col">Estado</th>
+              <th scope="col">Acciones</th>
             </tr>
           </thead>
           <tbody>
@@ -59,6 +60,10 @@
                     <c:otherwise><c:set var="claseEstado" value=""/></c:otherwise>
                   </c:choose>
                   <span class="estado ${claseEstado}"><c:out value="${animal.estado}"/></span>
+                </td>
+                <td>
+                  <a href="${pageContext.request.contextPath}/animales/editar?id=${animal.id}"
+                     aria-label="Editar a <c:out value='${animal.nombre}'/>">Editar</a>
                 </td>
               </tr>
             </c:forEach>
