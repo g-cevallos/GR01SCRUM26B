@@ -134,6 +134,25 @@ td {
   color: #1d4278;
 }
 
+.cambio-estado {
+  display: flex;
+  gap: 0.4rem;
+  font-size: 0.85rem;
+}
+
+.cambio-estado select {
+  padding: 0.3rem 0.4rem;
+  border: 1px solid #8a9891;
+  border-radius: 4px;
+  background: #fff;
+  font: inherit;
+}
+
+.cambio-estado button {
+  margin: 0;
+  padding: 0.3rem 0.6rem;
+}
+
 /* Catálogo público: tarjetas que se acomodan al ancho de la pantalla. */
 .catalogo {
   display: grid;

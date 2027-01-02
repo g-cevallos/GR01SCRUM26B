@@ -9,6 +9,8 @@
   <link rel="stylesheet" href="${pageContext.request.contextPath}/css/estilos.css">
 </head>
 <body>
+<%-- CambioEstado decide qué cambios se confirman; la vista no repite la regla. --%>
+<jsp:useBean id="cambioEstado" class="ec.edu.epn.gr01.poliperros.negocio.CambioEstado"/>
 <main class="ancho">
   <h1>Animales registrados</h1>
 
@@ -73,5 +75,21 @@
     </c:otherwise>
   </c:choose>
 </main>
+<script>
+  document.querySelectorAll('.cambio-estado').forEach(function (formulario) {
+    formulario.addEventListener('submit', function (evento) {
+      var opcion = formulario.elements.estado.selectedOptions[0];
+      var pregunta = formulario.dataset.nombre
+        + ' está adoptado. ¿Confirma que vuelve a estar disponible?';
+      var porConfirmar = opcion.dataset.confirmar === 'true';
+      var acepta = porConfirmar && window.confirm(pregunta);
+      formulario.elements.confirmado.value = String(acepta);
+      if (porConfirmar && !acepta) {
+        evento.preventDefault();
+        formulario.reset();
+      }
+    });
+  });
+</script>
 </body>
 </html>
